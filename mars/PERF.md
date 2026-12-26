@@ -6,23 +6,30 @@
 - DeepSelect TopK：median-50，CUDA events；对照 = torch.topk（同形状同 dtype）。
 - kernel 集（tilelang_ops）：编译期验证为主（53/53），运行期性能属 Phase 2 集成范畴。
 
-## DeepSelect TopK 实测（tilelang vs torch.topk）
+## DeepSelect TopK 实测（tilelang vs torch.topk）— v2 hybrid（bitonic + iterative）
 
-| 形状 | 场景 | tilelang | torch | ratio |
-|---|---|---|---|---|
-| (256, 4096, k64) | large-N | 196.4us | 302.6us | **1.54x** |
-| (320, 128, k6) | MoE-gate | 70.4us | 55.8us | 0.79x |
-| (64, 512, k32) | mid | 365.1us | 76.5us | 0.21x |
-| (1, 2048, k512) | DSA-indexer | 2008.8us | 94.5us | 0.05x |
+| 形状 | 场景 | 路径 | tilelang | torch | ratio |
+|---|---|---|---|---|---|
+| (320, 128, k6) | MoE-gate | bitonic | 40.2us | 48.1us | **1.20x** |
+| (64, 512, k32) | mid | bitonic | 49.4us | 51.5us | **1.04x** |
+| (1, 2048, k512) | DSA-indexer | bitonic | 89.1us | 94.0us | **1.05x** |
+| (256, 4096, k64) | large-N | iterative | 195.6us | 247.6us | **1.27x** |
+
+路径选择：k/N ≥ 1/32 → bitonic（O(N log²N) shared 全行降序排序）；否则 iterative
+argmax（O(k·N) register fragment）。bitonic 上限 n_pad≤4096（32KB shared）。
+
+v1（仅 iterative）对照：0.79x / 0.21x / 0.05x / 1.54x —— **最差情形 0.05x→1.05x
+（20x 改善），全形状 ≥ torch.topk**。
 
 ## 结论与优化空间（基线不是上限）
 
-- 迭代 argmax O(k·N)：大 N 胜出（torch.topk 开销/算法随 N  scaling 不利）；
-  小 N / 大 k 落后（k 轮全行归约串行）。
-- **优化方向（待做）**：bitonic / radix top-k 的 warp-64 适配（htcore 64-lane），
-  目标 DeepSelect 级全面 2~20x；blk_m/threads per-shape 表；fragment 受
-  private memory 4KB/线程硬限约束（AGENTS.md §5.4）。
-- 原始数据：`benchmarks/topk_perf_20261226.txt`。
+- hybrid 策略达成"全形状 ≥ torch.topk"（1.04~1.27x）；bitonic 解大 k/小 N 串行劣势，
+  iterative 保小 k 大 N 优势。
+- **尚余优化空间（DeepSelect 级 2~20x 仍需）**：chunked bitonic top-k（DSA 样例模式，
+  大 N 免全行排序）；single-pass argmax（iterative 减半归约遍数）；per-shape
+  blk_m/threads 表；bitonic 编译耗时（n_pad=2048 约 6min——TILELANG_CACHE_DIR 缓存
+  一次性成本，变长形状需评估）。
+- 原始数据：`benchmarks/topk_perf_20261226.txt`（v1）+ v2 见 AGENTS §6。
 
 ## 平台特性优化台账
 

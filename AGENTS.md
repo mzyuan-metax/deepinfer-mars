@@ -83,9 +83,10 @@ kernel 首次调用触发 JIT 编译（TIR → hpcc codegen → htcc）；编译
   修复 +6、gather 传参 +1；从初始 24/53）。
 - **DeepSelect TopK 正确性**：**8/8 用例 values+indices 与 torch.topk 完全一致**
   （MoE-gate/M128_N1024/indexer-shape(1,2048,k512)/k=N/k=1/M7_N33/bf16 回退）。
-- **性能**（median-50，vs torch.topk）：large-N (256,4096,k64) **1.54x**；
-  MoE-gate (320,128,k6) 0.79x；mid (64,512,k32) 0.21x；DSA-indexer
-  (1,2048,k512) 0.05x——分形状结论见 `mars/PERF.md`。
+- **性能**（median-50，vs torch.topk，v2 hybrid bitonic+iterative）：MoE-gate
+  (320,128,k6) **1.20x**；mid (64,512,k32) **1.04x**；DSA-indexer (1,2048,k512)
+  **1.05x**；large-N (256,4096,k64) **1.27x**——全形状 ≥ torch.topk（v1 仅
+  iterative 最差 0.05x→bitonic 后 1.05x）；分形状结论见 `mars/PERF.md`。
 - **复现入口**：`bash mars/tests/run_all.sh`（test_01 导入 / test_02 编译 /
   test_03 DeepSelect）。
 - **审计记录**：推送前 audit.sh 全树 + --text 通过（2026-12-26；X 系型号命中 1
@@ -95,13 +96,16 @@ kernel 首次调用触发 JIT 编译（TIR → hpcc codegen → htcc）；编译
 
 - **引擎未移植**：DeepInfer engine/scheduler/worker/entrypoints 不在本仓——
   kernel 集为独立提取（编译验证 + 可被上层框架调用），非可运行的 DeepInfer 服务。
-- **TopK 性能分形状**：迭代 argmax O(k·N) 在大 N 胜出（1.54x）、小 N/大 k 落后；
-  DeepSelect 级全面 2~20x 需 bitonic/radix warp-64 优化 kernel（待做）。
+- **TopK 性能分形状**：v2 hybrid（k/N≥1/32 → bitonic，否则 iterative）全形状
+  ≥ torch.topk（1.04~1.27x）；DeepSelect 级全面 2~20x 尚需 chunked bitonic
+  top-k（大 N 免全行排序）/ single-pass argmax / per-shape 调优（待做）。
 - **FP8/FP4 无硬件加速**：Mars GPU 无 FP8/FP4 执行单元（平台硬件事实）；相关
   kernel 路径为软件反量化/门控语义（上游格式通用处）。
 - **v1 验证子集**（deep_select_mars TileLang 路径）：2-D contiguous CUDA float32、
   1≤k≤N、无窗口/hint/output_idx——其余输入 torch.topk 回退（语义保留）。
-- **tie 语义**：TopK 重复最大值收敛为一项（distinct-value）；float logits 测度零。
+- **tie 语义**：bitonic 路径保留全部重复副本（索引多重集与 torch.topk 一致，
+  ties 内次序不保证）；iterative 路径（小 k/N）重复最大值收敛为一项
+  （distinct-value）；float logits 测度零。
 - 上游 `asc/`（NPU）变体与 CUDA C++（kerutils）路径未移植。
 
 ## 8. 相关技能
