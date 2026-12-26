@@ -1,0 +1,14 @@
+# DeepSelect-Mars TopK benchmark raw data (2026-12-26, real machine)
+# env: Mars GPU htcore1000, torch 2.13 Mars build, tilelang-mars 0.1.13 hpcc
+# method: CUDA events, 5 warmup + 50 timed, median
+# format: shape(M,N,k) scene | tilelang_us | torch_us | ratio
+
+(256,4096,64)   large-N        | 196.4  | 302.6  | 1.54x
+(320,128,6)     MoE-gate       | 70.4   | 55.8   | 0.79x
+(64,512,32)     mid            | 365.1  | 76.5   | 0.21x
+(1,2048,512)    DSA-indexer    | 2008.8 | 94.5   | 0.05x
+
+# notes:
+# - iterative-argmax topk: O(k*N) per row-block; wins at large N, trails small-N/large-k
+# - blk_m scaling: max(1, min(64, 8192//N)) due to htcore private memory 4KB/thread limit
+# - full run log: dsm_test3.log (workspace, not committed)

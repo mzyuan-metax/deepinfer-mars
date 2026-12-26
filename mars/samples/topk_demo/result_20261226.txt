@@ -1,0 +1,9 @@
+# topk_demo 真机运行记录（2026-12-26，Mars GPU htcore1000，torch 2.13 Mars build）
+# cmd: CUDA_VISIBLE_DEVICES=0 python mars/samples/topk_demo/demo.py
+backend: 2-D contiguous CUDA float32, 1<=k<=N, no window/hint/output_idx
+MoE-gate (320,128,k6): values(320, 6) torch.float32, indices(320, 6)
+row0 top-6 values : ['0.9987', '0.9927', '0.9886', '0.9805', '0.9642', '0.9601']
+row0 top-6 indices: [101, 112, 27, 66, 98, 52]
+large-N (256,4096,k64): values-match=True indices-match=True (tie-dup rows skipped: 5)
+bf16 fallback: values(64, 6) torch.bfloat16 (torch.topk path)
+DEMO_OK

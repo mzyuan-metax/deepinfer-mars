@@ -1,0 +1,12 @@
+# deepinfer-mars 运行依赖（单一事实源；精确版本以 ENV.md / 真机 wheelhouse 为准）
+# tilelang-mars（hpcc 后端，含 PDL launcher 修复版本）
+# torch（Mars build）
+# apache-tvm-ffi >=0.1.11,<0.1.13（与 tilelang ABI 配对）
+cloudpickle
+ml-dtypes
+numpy
+psutil
+tqdm
+typing-extensions
+z3-solver>=4.13.0,<4.15.5
+torch-c-dlpack-ext
