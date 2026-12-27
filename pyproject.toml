@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deepinfer-mars"
+version = "0.1.0"
+description = "DeepInfer TileLang kernel set + DeepSelect TopK, ported to Mars HTHPCC"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "deepinfer-mars" }]
+keywords = ["mars", "hpcc", "tilelang", "deepinfer", "deep-select", "topk", "gpu"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Runtime prerequisites are environment-provided (Mars HTHPCC stack) and are
+# intentionally NOT declared as hard install_requires, because they are
+# mars-ecosystem builds that are not on PyPI:
+#   - torch (Mars build, USE_HPCC gated by HPCC_PATH)
+#   - tilelang-mars (TileLang 0.1.13 hpcc backend, with PDL-launcher fix)
+#   - apache-tvm-ffi (ABI-paired with tilelang)
+# Exact provenance: mars/requirements.txt + mars/ENV.md + AGENTS.md §4.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/mzyuan-metax/deepinfer-mars"
+Repository = "https://github.com/mzyuan-metax/deepinfer-mars"
+
+[tool.setuptools]
+# Runtime packages only. The mars/ tree (docs, tests, reports, samples) ships in
+# the repository / sdist, not in the runtime wheel.
+packages = [
+    "tilelang_ops",
+    "tilelang_ops.cuda",
+    "tile_kernels",
+    "deep_select_mars",
+]
+
+[tool.setuptools.package-data]
+# Pure-Python package; no data files required at runtime.

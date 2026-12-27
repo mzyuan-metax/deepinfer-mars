@@ -87,6 +87,12 @@ export LD_LIBRARY_PATH=$HPCC_PATH/ompi/lib:$LD_LIBRARY_PATH
 pip install -r mars/requirements.txt   # offline: see mars/scripts/install_deps.sh
 ```
 
+Install the package itself (pure-Python wheel):
+
+```bash
+pip install .        # from a checkout -> deepinfer_mars-<ver>-py3-none-any.whl
+```
+
 Details: `mars/QUICK_START.md`.
 
 ## 6. 验证 / Verify

@@ -45,6 +45,25 @@ export PYTHONPATH=<tilelang-mars 源码或 site-packages>
 kernel 首次调用触发 JIT 编译（TIR → hpcc codegen → htcc）；编译缓存
 `TILELANG_CACHE_DIR`。依赖安装：`mars/scripts/install_deps.sh`（离线感知）。
 
+### 打包（pure-Python wheel）
+
+`pyproject.toml`（setuptools，纯 Python，无 C 扩展）→ `deepinfer_mars-<ver>-py3-none-any.whl`：
+
+```bash
+python3 -m pip wheel . --no-deps -w dist/
+```
+
+- **运行时包**：`tilelang_ops`（+ `.cuda` 34 模块）、`tile_kernels`、`deep_select_mars`。
+  mars/ 树（docs/tests/reports/samples）入仓库/sdist，**不入运行时 wheel**。
+- **依赖**：torch / tilelang-mars / apache-tvm-ffi 由 Mars 环境提供，**不声明为
+  install_requires**（mars 生态构建不在 PyPI；见 pyproject 注释 + mars/requirements.txt）。
+- **版本**：初始 `0.1.0`；正式发布切 mars 版本标识（§3——wheel 本地段 PEP 440 保留 `+`）。
+- **包名collision 注记**：`tile_kernels` / `tilelang_ops` 为顶层包名（对齐上游
+  DeepInfer 导入结构，`tile_kernels` 是上游 DeepSeek 内部包的 shim 替身）；Mars
+  生态内已知无冲突；若与同名包共存需命名空间隔离。
+- **GPU-free 验证口径**：wheel 构建/安装/包结构检查不需 GPU；import 冒烟（jit 装饰
+  惰性，不触 GPU 队列）亦 GPU-free；kernel 运行验证才需空闲卡。
+
 ## 5. 已知问题与规避
 
 1. **上游 kernel `target="cuda"` 在 Mars 解析到 CUDA sm_80 target**：现象——显式

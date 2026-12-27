@@ -1,0 +1,11 @@
+# build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+# python
+__pycache__/
+*.py[cod]
+*.so
+# tilelang JIT cache (if ever created in-tree)
+.tilelang/

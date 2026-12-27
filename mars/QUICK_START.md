@@ -15,6 +15,12 @@ export PYTHONPATH=/path/to/tilelang-mars        # 或 pip 安装形态
 bash mars/scripts/install_deps.sh
 ```
 
+安装本包（pure-Python wheel，GPU-free 构建/安装）：
+
+```bash
+pip install .        # 或: pip install deepinfer_mars-<ver>-py3-none-any.whl
+```
+
 ## 验证
 
 ```bash
