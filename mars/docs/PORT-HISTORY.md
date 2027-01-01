@@ -3,6 +3,7 @@
 | 日期 | 上游基线 | SDK | 适配改动 | 性能优化项 | 真机验证结论 | 分支/tag |
 |---|---|---|---|---|---|---|
 | 2026-12-26 | deepseek-ai/DeepInfer @ cdd32f0 | 3.10.2.6 | Phase 1：34 TileLang kernel 模块 target 重定向（14 文件）+ cache_common/load_paged 导入适配 + tile_kernels/PLATFORM shim | topk blk_m 反比缩放（private memory 4KB 规避） | 53/53 jit entry 编译通过；DeepSelect TopK 8/8 exact；large-N 1.54x | main（初始基线） |
+| 2027-01-01 | deepseek-ai/DeepInfer @ cdd32f0 | 3.10.2.6 | pyproject version 加 mars 版本标识 local segment（packaging-only、零功能代码） | — | — | v0.1.0 tag @cfbd33d；发布 wheel 由 cfbd33d+pyproject local-segment commit 构建 |
 
 ## 转支持记录
 

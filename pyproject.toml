@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deepinfer-mars"
-version = "0.1.0"
+version = "0.1.0+deepinfercdd32f0.hpcc3.10.2.6"
 description = "DeepInfer TileLang kernel set + DeepSelect TopK, ported to Mars HTHPCC"
 readme = "README.md"
 requires-python = ">=3.10"
